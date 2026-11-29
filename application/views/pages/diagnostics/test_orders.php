@@ -5,7 +5,7 @@
 <link rel="stylesheet" type="text/css" href="<?php echo base_url(); ?>assets/css/theme.default.css">
 <script type="text/javascript" src="<?php echo base_url();?>assets/js/jquery.tablesorter.min.js"></script>
 <script type="text/javascript" src="<?php echo base_url();?>assets/js/jquery.tablesorter.widgets.min.js"></script>
-
+<script type="text/javascript" src="<?php echo base_url();?>assets/js/ckeditor.js"></script>
 
 <style>
 	.panel-warning{
@@ -270,14 +270,16 @@
 			<?php 
 			}
 			foreach($order as $test){ 
-					$positive="";$negative="";
+					$positive="";$negative="";$hasOnlyText = true;
 				 if($test->test_status==1){ $readonly = "disabled"; }else $readonly="";
 			?>
 				<div class="panel panel-warning col-md-12">
 					<div class="col-md-3">
 						<?php echo $test->test_name; if($test->nabl == 0) echo "<b style='color:red'>*</b>";?>
 					</div>
-					<?php if($test->binary_result==1){ ?>
+					<?php if($test->binary_result==1){ 
+						$hasOnlyText = false;
+					?>
 					<div class="col-md-3">
 						<?php if($test->test_status == 1) { if($test->test_result_binary == 1 ) $positive="checked" ; else $negative = "checked" ; } ?>
 							<label>
@@ -418,17 +420,34 @@
 						<div class="col-md-2 add_organism_<?php echo $test->test_id;?>" hidden><button type="button" class="btn btn-primary btn-md" id="add_organism_<?php echo $test->test_id;?>">+</button></div>
 						<?php } ?>
 					<?php } ?>
-					<?php if($test->numeric_result==1){ ?>
+					<?php if($test->numeric_result==1){
+						$hasOnlyText = false;
+					?>
 					<div class="col-md-3" class="form-group">
 							<input type="number" class="form-control" placeholder="Numeric" style="width:100px" form='order_submit' name="numeric_result_<?php echo $test->test_id;?>" step="any" value="<?php echo $test->test_result;?>" <?php echo $readonly;?> />
 							<label class="control-label"><?php echo $test->lab_unit;?></label>
 					</div>
 					<?php } ?>
-					<?php if($test->text_result==1){ ?>
-					<div class="col-md-3">
-							<textarea id="text_result_<?php echo $test->test_id;?>" name="text_result_<?php echo $test->test_id;?>" class="form-control" form='order_submit' placeholder="Suggestive result" value="<?php echo $test->test_result_text;?>"  <?php echo $readonly;?> list="SuggestiveList<?php echo $test->test_id;?>"></textarea>
-					</div>
-					<?php } ?>
+					<?php if($test->text_result==1){ 
+						if ($hasOnlyText) { ?>
+							<div class="col-md-8">
+								<textarea id="text_result_<?php echo $test->test_id;?>" name="text_result_<?php echo $test->test_id;?>" class="form-control" form='order_submit' placeholder="Suggestive result" value="<?php echo $test->test_result_text;?>"  <?php echo $readonly;?> list="SuggestiveList<?php echo $test->test_id;?>"></textarea>
+							</div>
+							<script>
+								ClassicEditor
+									.create( document.querySelector( '#text_result_<?php echo $test->test_id;?>' ), {
+										toolbar: [ 'bold', 'italic', 'bulletedList', 'numberedList' ]
+									} )
+									.catch( error => {
+											console.error( error );
+									} );
+							</script>
+					<?php } else {	?>
+						<div class="col-md-3">
+								<textarea id="text_result_<?php echo $test->test_id;?>" name="text_result_<?php echo $test->test_id;?>" class="form-control" form='order_submit' placeholder="Suggestive result" value="<?php echo $test->test_result_text;?>"  <?php echo $readonly;?> list="SuggestiveList<?php echo $test->test_id;?>"></textarea>
+						</div>
+					<?php }  
+					} ?>
 					
 					<?php if($test->test_area=="Radiology"){
 							if($test->study_id != "") { ?>
