@@ -8,6 +8,7 @@
 <link rel="stylesheet" type="text/css" href="<?php echo base_url(); ?>assets/css/theme.default.css">
 <script type="text/javascript" src="<?php echo base_url();?>assets/js/jquery.tablesorter.min.js"></script>
 <script type="text/javascript" src="<?php echo base_url();?>assets/js/jquery.tablesorter.widgets.min.js"></script>
+<script type="text/javascript" src="<?php echo base_url();?>assets/js/ckeditor.js"></script>
 <script>
 	$(function(){	
 		$(".date").Zebra_DatePicker();
@@ -113,7 +114,8 @@
 				<th>Value</th>
 				<th colspan="2">Report</th>				
 			<?php foreach($order as $test){ 
-					$positive="";$negative="";
+					$positive="";$negative="";$hasOnlyText=true;
+					
 				 if($test->test_status==1){ $readonly = "disabled"; }else $readonly="";
 			?>
 			<tr>
@@ -122,7 +124,7 @@
 					</td>
 					<td>
 					<?php if($test->numeric_result==1){ 
-
+							$hasOnlyText=false;
 							if($test->test_status == 0) { 
 								$result="Test not done";
 							} 
@@ -137,7 +139,9 @@
 					 ?>
 					</td>
 					<td>
-					<?php if($test->binary_result==1){ ?>
+					<?php if($test->binary_result==1){ 
+						$hasOnlyText=false;
+						?>
 						<?php 
 							if($test->test_status == 0) { 
 								$result="Test not done.";
@@ -192,9 +196,20 @@
 						else{	
 							$result = $test->test_result_text;
 						?>
-							<textarea name="text_result_<?=$test->test_id;?>" class="form-control"><?php echo $result;?></textarea>
+							<textarea name="text_result_<?=$test->test_id;?>" id="text_result_<?=$test->test_id;?>" class="form-control"><?php echo $result;?></textarea>
 						<?php
-						}
+							if ($hasOnlyText) { ?>
+								<script>
+									ClassicEditor
+										.create( document.querySelector( '#text_result_<?php echo $test->test_id;?>' ), {
+											toolbar: [ 'bold', 'italic', 'bulletedList', 'numberedList' ]
+										} )
+										.catch( error => {
+												console.error( error );
+										} );
+								</script>
+
+						<?php } }
 					 }
 								else echo "-"; ?>
 								
