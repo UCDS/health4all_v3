@@ -226,6 +226,9 @@ $config['cache_path'] = '';
 */
 $config['encryption_key'] = 'health4all_testing_key_uc';
 
+// Shared secret required in the X-Api-Key header for /api/eaushadi (empty disables the API for anonymous callers)
+$config['eaushadi_api_key'] = '';
+
 /*
 |--------------------------------------------------------------------------
 | Session Variables
