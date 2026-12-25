@@ -2062,7 +2062,7 @@ hospital,department.department,unit.unit_id,unit.unit_name,area.area_id,area.are
 		->join('user','patient_clinical_notes.user_id = user.user_id','left')
 		->join('staff','user.staff_id = staff.staff_id','left')
 		->where('visit_id',$visit_id)
-		->order_by('note_time','desc');
+		->order_by('note_time');
 		$query = $this->db->get();
 		return $query->result();
 	}
